@@ -36,7 +36,9 @@ tr.cl{cursor:pointer}tr.cl:hover td{background:var(--acc2)}
 .neg{color:var(--neg)}.pos{color:var(--pos)}.mut{color:var(--mut)}.nw{white-space:nowrap}
 .pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;background:var(--line);white-space:nowrap}
 .pill.ok{background:#dcfae6;color:#067647}.pill.wa{background:var(--warnbg);color:var(--warn)}.pill.no{background:#fee4e2;color:#b42318}
-@media (prefers-color-scheme:dark){.pill.ok{background:#0f3b24;color:#75e0a7}.pill.no{background:#4a1612;color:#fda29b}}
+.pill.tr{background:#d1e9ff;color:#175cd3}
+@media (prefers-color-scheme:dark){.pill.ok{background:#0f3b24;color:#75e0a7}.pill.no{background:#4a1612;color:#fda29b}.pill.tr{background:#102a56;color:#84caff}}
+.dclr{display:flex;gap:4px}.dclr input{flex:1;min-width:0}
 .sug{font-size:12px;background:var(--acc2);border-radius:7px;padding:4px 7px;display:flex;gap:6px;align-items:center;justify-content:space-between}
 dialog{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0;width:min(720px,94vw);max-height:90vh}
 dialog::backdrop{background:#0006}
@@ -161,7 +163,8 @@ function fieldHtml(f,v){
   if(f.t==='sel')inp=`<select id="${id}">${f.o().map(([val,l])=>`<option value="${esc(val)}" ${String(v??'')===String(val)?'selected':''}>${esc(l)}</option>`).join('')}</select>`;
   else if(f.t==='bool')inp=`<select id="${id}"><option value="true" ${v?'selected':''}>Sí</option><option value="false" ${!v?'selected':''}>No</option></select>`;
   else if(f.t==='area')inp=`<textarea id="${id}">${esc(v)}</textarea>`;
-  else inp=`<input id="${id}" type="${f.t==='num'?'number':f.t==='date'?'date':'text'}" ${f.t==='num'?'step="0.01"':''} value="${esc(v)}">`;
+  else if(f.t==='date')inp=`<span class="dclr"><input id="${id}" type="date" value="${esc(v)}"><button type="button" class="b sm" title="Esborra la data" onclick="this.previousElementSibling.value='';this.previousElementSibling.dispatchEvent(new Event('change',{bubbles:true}))">Esborra</button></span>`;
+  else inp=`<input id="${id}" type="${f.t==='num'?'number':'text'}" ${f.t==='num'?'step="0.01"':''} value="${esc(v)}">`;
   return `<label class="${f.w?'w':''}">${esc(f.l)}${inp}</label>`;
 }
 function readField(f){const e=$('#f_'+f.k);let v=e.value;if(f.t==='num')return v===''?null:Number(v);if(f.t==='bool')return v==='true';if(f.t==='sel'&&f.int)return v===''?null:Number(v);return v===''?null:v;}
@@ -193,7 +196,7 @@ function vResum(){
   const F=S.fact.filter(f=>inAny(f.data)&&f.estat!=='Anul·lada'),D=S.desp.filter(d=>inAny(d.data)),M=S.mov.filter(m=>inAny(m.data));
   const sum=(a,f)=>a.reduce((s,x)=>s+Number(f(x)||0),0);
   const emes=sum(F,f=>f.import),cobrat=sum(F.filter(f=>f.estat==='Cobrada'),f=>f.import);
-  const desp=sum(D,d=>d.total),nopag=sum(D.filter(d=>!d.pagada),d=>d.total);
+  const desp=sum(D,d=>d.total),nopag=sum(D.filter(d=>!d.pagada),d=>d.total),perFirmar=sum(D.filter(d=>!d.pagada&&d.data_transferencia),d=>d.total);
   const saldo=S.mov[0]?.saldo;const pend=M.filter(m=>m.estat==='pendent').length;
   const byClt={};D.forEach(d=>{const k=d.clt_codi||'—';(byClt[k]=byClt[k]||{n:0,t:0,b:0});byClt[k].n++;byClt[k].t+=Number(d.total||0);byClt[k].b+=Number(d.base??d.total??0)});
   const PY=perYear(),pres=c=>Number(S.pres.find(p=>p.any_pres===PY&&p.clt_codi===c)?.import||0);
@@ -209,7 +212,7 @@ function vResum(){
   <div class="card kpi"><div class="l">Facturat (${perLabel()})</div><div class="v">${eur(emes)}</div></div>
   <div class="card kpi"><div class="l">Pendent de cobrar</div><div class="v ${emes-cobrat>0?'neg':''}">${eur(emes-cobrat)}</div></div>
   <div class="card kpi"><div class="l">Despeses (${perLabel()})</div><div class="v">${eur(desp)}</div><div class="mut" style="font-size:12px">${eur(sub)} subvencionables</div></div>
-  <div class="card kpi"><div class="l">Despeses no pagades</div><div class="v ${nopag?'neg':''}">${eur(nopag)}</div></div>
+  <div class="card kpi"><div class="l">Despeses no pagades</div><div class="v ${nopag?'neg':''}">${eur(nopag)}</div>${perFirmar?`<div class="mut" style="font-size:12px">${eur(perFirmar)} per firmar</div>`:''}</div>
   <div class="card kpi"><div class="l">Subvencions pendents de cobrar (${PY})</div><div class="v">${eur(S.sub.filter(x=>x.any_sub===PY&&x.estat!=='Denegada').reduce((a,x)=>a+subPend(x),0))}</div></div>
   <div class="card kpi"><div class="l">Moviments per conciliar</div><div class="v">${pend}</div></div></div>
   <h3>Despeses per partida CLT027</h3><p class="mut" style="font-size:12px;margin-top:-4px">El % compara el que s'ha gastat amb el pressupost sol·licitat a la CLT027 de ${PY}. Per sota del 50 % es perd la subvenció; entre el 50 i el 100 % es redueix proporcionalment.${S.per.k!=='any'&&S.per.k!=='anyant'?' <b>Tria un any sencer al filtre de període per comparar bé.</b>':''}</p>
@@ -226,14 +229,48 @@ function vResum(){
 const FEST=['Emesa','Enviada','Cobrada','Anul·lada'];
 const pillE=e=>`<span class="pill ${e==='Cobrada'?'ok':e==='Anul·lada'?'no':e==='Enviada'?'wa':''}">${esc(e)}</span>`;
 function factTable(F){
-  return `<table><tr><th>Núm.</th><th>Data</th><th>Client</th><th>Concepte</th><th class="n">Import</th><th>Estat</th><th>Enviada</th><th>Cobrada</th><th>Observacions</th></tr>
-  ${F.map(f=>`<tr class="cl" data-f="${f.id}"><td class="nw">${esc(f.num)}</td><td class="nw">${fd(f.data)}</td><td>${esc(f.client)}</td><td>${esc(f.concepte)}</td><td class="n">${eur(f.import)}</td><td>${pillE(f.estat)}</td><td class="nw">${fd(f.data_enviament)}</td><td class="nw">${fd(f.data_cobrament)}</td><td class="mut" style="font-size:12px;max-width:280px">${esc(f.observacions)}</td></tr>`).join('')}</table>`;
+  return `<table><tr><th>Núm.</th><th>Data</th><th>Client</th><th>Concepte</th><th class="n">Import</th><th>Estat</th><th>Enviada</th><th>Cobrada</th><th>PDF</th><th>Observacions</th></tr>
+  ${F.map(f=>`<tr class="cl" data-f="${f.id}"><td class="nw">${esc(f.num)}</td><td class="nw">${fd(f.data)}</td><td>${esc(f.client)}</td><td>${esc(f.concepte)}</td><td class="n">${eur(f.import)}</td><td>${pillE(f.estat)}</td><td class="nw">${fd(f.data_enviament)}</td><td class="nw">${fd(f.data_cobrament)}</td><td>${f.fitxer_path?`<button class="b sm" data-po="${f.id}" title="Obre el PDF">📄</button>`:''}</td><td class="mut" style="font-size:12px;max-width:280px">${esc(f.observacions)}</td></tr>`).join('')}</table>`;
 }
 const FFIELDS=[{k:'num',l:'Número'},{k:'data',l:'Data',t:'date'},{k:'client',l:'Client'},{k:'nif_client',l:'NIF client'},{k:'concepte',l:'Concepte',w:1},{k:'import',l:'Import (€)',t:'num'},
   {k:'estat',l:'Estat',t:'sel',o:()=>FEST.map(e=>[e,e])},{k:'canal',l:'Canal d\'enviament',t:'sel',o:()=>[['',''],['e.FACT','e.FACT'],['FACe','FACe'],['Correu','Correu'],['Altres','Altres']]},
   {k:'data_enviament',l:'Data enviament',t:'date'},{k:'data_cobrament',l:'Data cobrament',t:'date'},
   {k:'clt_codi',l:'Partida d\'ingrés',t:'sel',o:()=>[['',''],...S.clt.filter(c=>c.tipus==='ingres').map(c=>[c.codi,c.codi+' '+c.nom])]},{k:'observacions',l:'Observacions',t:'area',w:1}];
-function bindFact(){document.querySelectorAll('tr[data-f]').forEach(t=>t.onclick=()=>{const f=S.fact.find(x=>x.id===t.dataset.f);if(!pot())return;editRecord({title:'Factura '+f.num,fields:FFIELDS,rec:{...f},table:'factures_emeses'})});}
+function bindFact(){document.querySelectorAll('tr[data-f]').forEach(t=>t.onclick=()=>{const f=S.fact.find(x=>x.id===t.dataset.f);if(!pot())return;editRecord({title:'Factura '+f.num,fields:FFIELDS,rec:{...f},table:'factures_emeses',extra:`<div id="fpdfbox">${factPdfBox(f)}</div>`})});}
+function factPdfBox(f){
+  return `<h3>PDF de la factura</h3><div class="bar">${f.fitxer_path?`<button type="button" class="b sm" data-po="${f.id}">📄 Obre</button><button type="button" class="b sm" data-pd="${f.id}">⬇ Descarrega</button>${pot()?`<button type="button" class="b sm" data-px="${f.id}">Treu el PDF</button>`:''}`:'<span class="mut">Encara no hi ha cap PDF.</span>'}</div>
+  ${pot()?`<div class="bar"><input type="file" id="fpdf" accept="application/pdf,.pdf"><button type="button" class="b sm p" data-pu="${f.id}">${f.fitxer_path?'Substitueix':'Puja'}</button></div>`:''}`;
+}
+const pdfName=f=>String(f.num||'factura').replace(/[\/\\:*?"<>|]/g,'-')+'.pdf';
+async function pdfUrl(f,download){const {data,error}=await sb.storage.from('documents').createSignedUrl(f.fitxer_path,3600,download?{download:pdfName(f)}:undefined);if(error)throw error;return data.signedUrl;}
+// Delegated in capture phase so the PDF buttons don't also open the row's edit dialog.
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-po],[data-pd],[data-px],[data-pu]');if(!b)return;
+  e.stopPropagation();e.preventDefault();
+  const id=b.dataset.po||b.dataset.pd||b.dataset.px||b.dataset.pu;const f=S.fact.find(x=>x.id===id);if(!f)return;
+  const refresh=async()=>{await loadAll();const nf=S.fact.find(x=>x.id===id);const box=$('#fpdfbox');if(box&&nf)box.innerHTML=factPdfBox(nf);render();};
+  try{
+    if(b.dataset.po||b.dataset.pd){const w=b.dataset.po?window.open('','_blank'):null;const u=await pdfUrl(f,!!b.dataset.pd);if(w)w.location=u;else location.href=u;return;}
+    if(b.dataset.px){if(!confirm(`Treure el PDF de la factura ${f.num}?`))return;
+      const old=f.fitxer_path;const r=await sb.from('factures_emeses').update({fitxer_path:null}).eq('id',f.id);if(r.error)throw r.error;
+      await sb.storage.from('documents').remove([old]);toast('PDF tret');return refresh();}
+    if(b.dataset.pu){const file=$('#fpdf')?.files[0];if(!file)return toast('Tria primer el fitxer PDF');
+      if(!/pdf$/i.test(file.type)&&!/\.pdf$/i.test(file.name))return toast('Ha de ser un PDF');
+      b.disabled=true;b.textContent='Pujant…';
+      const path=`factures/${f.id}/${Date.now()}_${pdfName(f).replace(/[^\w.\-]+/g,'_')}`;
+      const up=await sb.storage.from('documents').upload(path,file,{contentType:'application/pdf'});if(up.error)throw up.error;
+      const old=f.fitxer_path;const r=await sb.from('factures_emeses').update({fitxer_path:path}).eq('id',f.id);if(r.error)throw r.error;
+      if(old)await sb.storage.from('documents').remove([old]);
+      toast('PDF desat');return refresh();}
+  }catch(err){fail(err);}
+},true);
+// In the invoice dialog, changing the state keeps the dates consistent (shown in the review step before saving).
+document.addEventListener('change',e=>{
+  if(e.target.id!=='f_estat')return;const cob=$('#f_data_cobrament'),env=$('#f_data_enviament');if(!cob||!env)return;
+  const v=e.target.value,today=iso(new Date());
+  if(v!=='Cobrada')cob.value='';else if(!cob.value)cob.value=today;
+  if(v==='Emesa')env.value='';else if(v!=='Anul·lada'&&!env.value)env.value=today;
+});
 function vFact(){
   const q=S.q.f||'';const F=S.fact.filter(f=>inAny(f.data)&&(!q||norm(Object.values(f).join(' ')).includes(norm(q)))&&(!S.q.fe||f.estat===S.q.fe));
   const tot=F.reduce((s,f)=>s+(f.estat==='Anul·lada'?0:Number(f.import)),0);
@@ -242,7 +279,7 @@ function vFact(){
   $('#qf').oninput=e=>{S.q.f=e.target.value;const p=e.target.selectionStart;vFact();$('#qf').focus();$('#qf').setSelectionRange(p,p)};
   $('#fe').onchange=e=>{S.q.fe=e.target.value;vFact()};
   if($('#nf'))$('#nf').onclick=()=>{const y=new Date().getFullYear()%100;const nums=S.fact.map(f=>f.num).filter(n=>n.startsWith('A'+y+'-')).map(n=>+n.split('-')[1]).sort((a,b)=>b-a);
-    editRecord({title:'Nova factura',fields:FFIELDS,rec:{num:`A${y}-${String((nums[0]||0)+1).padStart(3,'0')}`,data:new Date().toISOString().slice(0,10),estat:'Emesa',clt_codi:'I.3'},table:'factures_emeses'})};
+    editRecord({title:'Nova factura',fields:FFIELDS,rec:{num:`A${y}-${String((nums[0]||0)+1).padStart(3,'0')}`,data:new Date().toISOString().slice(0,10),estat:'Emesa',clt_codi:'I.3'},table:'factures_emeses',extra:'<h3>PDF de la factura</h3><p class="mut" style="font-size:12px">Desa primer la factura; després, obre-la i hi podràs pujar el PDF.</p>'})};
   bindFact();
 }
 
@@ -251,27 +288,41 @@ const DFIELDS=[{k:'data',l:'Data',t:'date'},{k:'proveidor',l:'Proveïdor'},{k:'n
   {k:'base',l:'Base',t:'num'},{k:'iva_pct',l:'% IVA'},{k:'iva',l:'IVA',t:'num'},{k:'irpf',l:'IRPF',t:'num'},{k:'total',l:'Total',t:'num'},
   {k:'categoria_id',l:'Categoria',t:'sel',int:1,o:()=>[['',''],...S.cats.filter(c=>c.tipus==='despesa'&&c.actiu).map(c=>[c.id,c.nom])]},
   {k:'clt_codi',l:'Partida CLT027',t:'sel',o:()=>[['','(automàtica)'],...S.clt.filter(c=>c.tipus==='despesa').map(c=>[c.codi,c.codi+' '+c.nom])]},
-  {k:'persona',l:'Persona'},{k:'iban_reemborsament',l:'IBAN reemborsament'},{k:'pagada',l:'Pagada',t:'bool'},{k:'data_pagament',l:'Data pagament',t:'date'},
+  {k:'persona',l:'Persona'},{k:'iban_reemborsament',l:'IBAN reemborsament'},{k:'data_transferencia',l:'Transferència emesa (pendent de firma)',t:'date'},{k:'pagada',l:'Pagada (surt a l\'extracte)',t:'bool'},{k:'data_pagament',l:'Data pagament',t:'date'},
   {k:'mitja_pagament',l:'Mitjà de pagament',t:'sel',o:()=>[['',''],['Transferència','Transferència'],['Domiciliació','Domiciliació'],['Targeta','Targeta'],['Efectiu','Efectiu'],['Bizum','Bizum']]},
   {k:'comptabilitzada',l:'Comptabilitzada',t:'bool'},{k:'comentaris',l:'Comentaris',t:'area',w:1}];
 function vDesp(){
   const q=S.q.d||'';
   const D=S.desp.filter(d=>inAny(d.data)&&(!q||norm([d.concepte,d.proveidor,d.persona,d.num_factura,d.comentaris,catNom(d.categoria_id)].join(' ')).includes(norm(q)))
-    &&(!S.q.clt||d.clt_codi===S.q.clt)&&(!S.q.cat||String(d.categoria_id)===S.q.cat)&&(S.q.pg==null||S.q.pg===''||String(d.pagada)===S.q.pg));
+    &&(!S.q.clt||d.clt_codi===S.q.clt)&&(!S.q.cat||String(d.categoria_id)===S.q.cat)&&pgFilter(d));
   const tot=D.reduce((s,d)=>s+Number(d.total||0),0);
   $('#m').innerHTML=`<div class="bar"><input id="qd" placeholder="Cerca proveïdor, concepte, persona…" value="${esc(q)}" style="min-width:240px">
   <select id="dc"><option value="">Totes les categories</option>${S.cats.filter(c=>c.tipus==='despesa').map(c=>`<option value="${c.id}" ${S.q.cat==c.id?'selected':''}>${esc(c.nom)}</option>`).join('')}</select>
   <select id="dl"><option value="">Totes les partides</option>${S.clt.filter(c=>c.tipus==='despesa').map(c=>`<option value="${c.codi}" ${S.q.clt===c.codi?'selected':''}>${c.codi} ${esc(c.nom)}</option>`).join('')}</select>
-  <select id="dp"><option value="">Pagades i no</option><option value="false" ${S.q.pg==='false'?'selected':''}>No pagades</option><option value="true" ${S.q.pg==='true'?'selected':''}>Pagades</option></select>
+  <select id="dp">${[['','Totes'],['false','No pagades (totes)'],['fer','Transferència per fer'],['firma','Per firmar'],['true','Pagades']].map(([v,l])=>`<option value="${v}" ${(S.q.pg||'')===v?'selected':''}>${l}</option>`).join('')}</select>
   <span class="mut">${D.length} · ${eur(tot)}</span><span class="sp"></span>${pot()?'<button class="b p" id="nd">+ Nova despesa</button>':''}</div>
   <div class="tw"><table><tr><th>Data</th><th>Proveïdor</th><th>Concepte</th><th class="n">Total</th><th>Categoria</th><th>Partida</th><th>Persona</th><th>Pagada</th><th>📎</th></tr>
   ${D.map(d=>`<tr class="cl" data-d="${d.id}"><td class="nw">${fd(d.data)}</td><td>${esc(d.proveidor)}</td><td>${esc(d.concepte)}</td><td class="n">${eur(d.total)}</td><td>${esc(catNom(d.categoria_id))}</td>
-  <td class="nw" title="${esc(cltNom(d.clt_codi))}">${esc(d.clt_codi||'—')}${d.clt_manual?' ✎':''}</td><td>${esc(d.persona)}</td><td>${d.pagada?'<span class="pill ok">Sí</span>':'<span class="pill wa">No</span>'}</td><td>${d.despesa_fitxers?.[0]?.count?'📎'+(d.despesa_fitxers[0].count>1?d.despesa_fitxers[0].count:''):''}</td></tr>`).join('')}</table></div>`;
+  <td class="nw" title="${esc(cltNom(d.clt_codi))}">${esc(d.clt_codi||'—')}${d.clt_manual?' ✎':''}</td><td>${esc(d.persona)}</td><td class="nw">${pagPill(d)}</td><td>${d.despesa_fitxers?.[0]?.count?'📎'+(d.despesa_fitxers[0].count>1?d.despesa_fitxers[0].count:''):''}</td></tr>`).join('')}</table></div>`;
   $('#qd').oninput=e=>{S.q.d=e.target.value;const p=e.target.selectionStart;vDesp();$('#qd').focus();$('#qd').setSelectionRange(p,p)};
   $('#dc').onchange=e=>{S.q.cat=e.target.value;vDesp()};$('#dl').onchange=e=>{S.q.clt=e.target.value;vDesp()};$('#dp').onchange=e=>{S.q.pg=e.target.value;vDesp()};
   if($('#nd'))$('#nd').onclick=()=>despDlg({data:new Date().toISOString().slice(0,10),pagada:false,comptabilitzada:false,origen:'manual',iva_pct:'21'});
   document.querySelectorAll('tr[data-d]').forEach(t=>t.onclick=()=>despDlg({...S.desp.find(x=>x.id===t.dataset.d)}));
 }
+function pgFilter(d){const v=S.q.pg||'';return v===''||(v==='true'?d.pagada:v==='false'?!d.pagada:v==='firma'?!d.pagada&&!!d.data_transferencia:!d.pagada&&!d.data_transferencia);}
+function pagPill(d){
+  if(d.pagada)return '<span class="pill ok">Sí</span>';
+  if(d.data_transferencia)return `<span class="pill tr" title="Transferència emesa el ${fd(d.data_transferencia)}, pendent de firma">Per firmar</span>`;
+  return `<span class="pill wa">No</span>${pot()?` <button class="b sm" data-tf="${d.id}" title="Marca que has emès la transferència (pendent de firma)">Transferència feta</button>`:''}`;
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-tf]');if(!b)return;e.stopPropagation();e.preventDefault();
+  const d=S.desp.find(x=>x.id===b.dataset.tf);if(!d)return;
+  if(!confirm(`Marcar la transferència de ${eur(d.total)} a ${d.persona||d.proveidor||''} com a emesa (pendent de firma)?`))return;
+  const upd={data_transferencia:iso(new Date())};if(!d.mitja_pagament)upd.mitja_pagament='Transferència';
+  const {error}=await sb.from('despeses').update(upd).eq('id',d.id);if(error)return fail(error);
+  toast('Transferència marcada com a emesa');await loadAll();render();
+},true);
 async function despDlg(d){
   delete d.despesa_fitxers;
   let files=[];
@@ -352,8 +403,8 @@ function candidates(m){
       const ens=norm(x.ens);const t=(/GENERALITAT|CULTURA/.test(C)&&/GENERALITAT/.test(ens))||(/GIRONA/.test(C)&&/GIRONA/.test(ens)&&(/DIPUT/.test(C)===/DIPUT/.test(ens)))||(/SALT/.test(C.replace(/MARRECS DE SALT/g,''))&&/SALT/.test(ens))?1:0;
       if(!eq&&!t)return;out.push({tipus:'subvencio',id:x.id,eq,ok:eq,parcial:!eq,score:(eq?100:0)+t*30,label:`Subvenció ${x.ens} ${x.any_sub}`,sub:`${x.codi||x.convocatoria||''} · pendent ${eur(pend)}`,imp:pend})});}
   else{S.desp.forEach(d=>{if(usedD.has(d.id))return;const eq=cents(d.total)===-cents(m.import);const t=txt(d.proveidor)+txt(d.persona);if(!eq&&!t)return;
-      const a=after(d.data),ok=eq&&!/^COMISION/.test(norm(m.concepte))&&(t>0||(a>=-30&&a<=180)||(d.data_pagament&&days(d.data_pagament)<=10));
-      out.push({tipus:'despesa',id:d.id,eq,ok,score:(eq?100:0)+(ok?50:0)+t*15-Math.min(days(d.data_pagament||d.data),400)/10,label:`${d.proveidor||'—'} · ${d.persona||''}`,sub:`${fd(d.data)} · ${d.concepte||''}`,imp:-d.total})});}
+      const a=after(d.data),ok=eq&&!/^COMISION/.test(norm(m.concepte))&&(t>0||(a>=-30&&a<=180)||(d.data_pagament&&days(d.data_pagament)<=10)||(d.data_transferencia&&after(d.data_transferencia)>=-2&&after(d.data_transferencia)<=30));
+      out.push({tipus:'despesa',id:d.id,eq,ok,score:(eq?100:0)+(ok?50:0)+t*15-Math.min(days(d.data_pagament||d.data_transferencia||d.data),400)/10+(d.data_transferencia?20:0),label:`${d.proveidor||'—'} · ${d.persona||''}${d.data_transferencia?' · per firmar':''}`,sub:`${fd(d.data)} · ${d.concepte||''}`,imp:-d.total})});}
   return out.sort((a,b)=>b.score-a.score);
 }
 function saltsSaldo(){const j={};for(let i=0;i<S.mov.length-1;i++){const a=S.mov[i],b=S.mov[i+1];if(a.saldo!=null&&b.saldo!=null&&cents(a.saldo-a.import)!==cents(b.saldo))j[a.id]=a.saldo-a.import-b.saldo;}return j;}
