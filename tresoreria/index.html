@@ -6,47 +6,70 @@
 <title>Tresoreria Marrecs</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/logo-marrecs.png">
 <style>
-:root{--bg:#f6f7f8;--card:#fff;--ink:#1d2329;--mut:#69737d;--line:#e2e5e9;--acc:#0b6e69;--acc2:#e6f2f1;--neg:#b42318;--pos:#067647;--warn:#b54708;--warnbg:#fef0c7}
-@media (prefers-color-scheme:dark){:root{--bg:#121518;--card:#1b1f23;--ink:#e7eaee;--mut:#98a2ad;--line:#2c3238;--acc:#3fb8af;--acc2:#16302e;--neg:#f97066;--pos:#47cd89;--warn:#fdb022;--warnbg:#3a2a0a}}
+/* Colors de la colla (marrecs.cat): blau Ter i taronja */
+:root{--blau:#1B5E8C;--blau-d:#134668;--blau-l:#2D7AB0;--tar:#E87722;--tar-l:#F39B5A;--tar-bg:#FDEBDC;
+  --bg:#F7F4EE;--card:#fff;--alt:#FAF7F0;--ink:#2A2418;--mut:#6B6353;--line:#E3DCCC;--acc:var(--blau);--acc2:#E6EFF6;
+  --neg:#C73E3E;--pos:#3F7F35;--warn:#B5701A;--warnbg:#FCF4E3;--sans:'Manrope',system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--disp:'Fraunces',Georgia,serif}
+@media (prefers-color-scheme:dark){:root{--bg:#0F1519;--card:#172027;--alt:#1C262E;--ink:#ECE7DD;--mut:#A39C8C;--line:#2A3640;--acc:#5AA2D6;--acc2:#16293A;--tar-bg:#3A2412;
+  --neg:#F28B82;--pos:#7CCB71;--warn:#F0B35A;--warnbg:#3A2A0A}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-header{display:flex;align-items:center;gap:16px;padding:10px 20px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;flex-wrap:wrap}
-header h1{font-size:16px;margin:0;font-weight:650}
-nav{display:flex;gap:4px;flex-wrap:wrap}
-nav button{border:0;background:none;padding:7px 12px;border-radius:7px;color:var(--mut);font:inherit;cursor:pointer}
-nav button.on{background:var(--acc2);color:var(--acc);font-weight:600}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--sans)}
+header{display:flex;align-items:center;gap:14px;padding:8px 20px;background:linear-gradient(100deg,var(--blau-d),var(--blau) 60%,var(--blau-l));color:#fff;position:sticky;top:0;z-index:5;flex-wrap:wrap;box-shadow:0 2px 10px #0002;border-bottom:3px solid var(--tar)}
+.brand{display:flex;align-items:center;gap:10px}
+.brand img{height:42px;width:auto;background:#fff;border-radius:8px;padding:3px 5px}
+header h1{font:700 19px/1.1 var(--disp);margin:0;letter-spacing:.2px}
+header h1 small{display:block;font:600 10px var(--sans);letter-spacing:1.6px;text-transform:uppercase;color:var(--tar-l)}
+nav{display:flex;gap:2px;flex-wrap:wrap}
+nav button{border:0;background:none;padding:8px 12px;border-radius:8px 8px 0 0;color:#fffc;font:600 13.5px var(--sans);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-3px}
+nav button:hover{color:#fff;background:#ffffff14}
+nav button.on{color:#fff;border-bottom-color:var(--tar);background:#ffffff1f}
+header select,header input{background:#ffffffeb;color:#2A2418;border-color:transparent}
+header .who{color:#ffffffcc;font-size:12px}
+header button.b{background:#ffffff1a;border-color:#ffffff40;color:#fff}
+header button.b:hover{background:#ffffff33}
+header button.b.o{background:var(--tar);border-color:var(--tar)}
+header button.b.o:hover{background:var(--tar-l)}
 .sp{flex:1}
 main{padding:18px 20px;max-width:1400px;margin:0 auto}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:16px}
-.kpi .l{color:var(--mut);font-size:12px}.kpi .v{font-size:20px;font-weight:650;font-variant-numeric:tabular-nums}
+.kpi{border-top:3px solid var(--blau)}.kpi:nth-child(even){border-top-color:var(--tar)}
+.kpi .l{color:var(--mut);font-size:12px;font-weight:500}.kpi .v{font:700 21px var(--disp);font-variant-numeric:tabular-nums;color:var(--acc)}
+.kpi .v.neg{color:var(--neg)}.kpi .v.pos{color:var(--pos)}
 .bar{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
-input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:7px;padding:6px 9px}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 9px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--blau-l);outline-offset:-1px;border-color:transparent}
 textarea{width:100%;min-height:60px}
-button.b{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:7px;padding:6px 12px;cursor:pointer}
-button.p{background:var(--acc);border-color:var(--acc);color:#fff}
+button.b{font:600 13.5px var(--sans);border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 12px;cursor:pointer}
+button.b:hover{border-color:var(--blau-l)}
+button.b:disabled{opacity:.6;cursor:wait}
+button.p{background:var(--blau);border-color:var(--blau);color:#fff}button.p:hover{background:var(--blau-l)}
+button.o{background:var(--tar);border-color:var(--tar);color:#fff}button.o:hover{background:var(--tar-l);border-color:var(--tar-l)}
 button.sm{padding:2px 8px;font-size:12px}
-.tw{overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--card);max-height:calc(100vh - 190px)}
+.tw{overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--card);max-height:calc(100vh - 200px)}
 table{border-collapse:collapse;width:100%}
 th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-th{position:sticky;top:0;background:var(--card);font-size:12px;color:var(--mut);font-weight:600;z-index:1;white-space:nowrap}
+th{position:sticky;top:0;background:var(--alt);font-size:11px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.4px;z-index:1;white-space:nowrap}
 tr.cl{cursor:pointer}tr.cl:hover td{background:var(--acc2)}
 .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .neg{color:var(--neg)}.pos{color:var(--pos)}.mut{color:var(--mut)}.nw{white-space:nowrap}
-.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;background:var(--line);white-space:nowrap}
-.pill.ok{background:#dcfae6;color:#067647}.pill.wa{background:var(--warnbg);color:var(--warn)}.pill.no{background:#fee4e2;color:#b42318}
-.pill.tr{background:#d1e9ff;color:#175cd3}
-@media (prefers-color-scheme:dark){.pill.ok{background:#0f3b24;color:#75e0a7}.pill.no{background:#4a1612;color:#fda29b}.pill.tr{background:#102a56;color:#84caff}}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:600;background:var(--line);white-space:nowrap}
+.pill.ok{background:#E3F0DF;color:#3F7F35}.pill.wa{background:var(--tar-bg);color:#B4570F}.pill.no{background:#FBE3E3;color:#B33434}
+.pill.tr{background:#DCEAF5;color:var(--blau)}
+@media (prefers-color-scheme:dark){.pill.ok{background:#1D3A18;color:#9BD991}.pill.no{background:#4A1612;color:#fda29b}.pill.tr{background:#13314A;color:#8CC3EC}.pill.wa{color:var(--tar-l)}}
 .dclr{display:flex;gap:4px}.dclr input{flex:1;min-width:0}
-.sug{font-size:12px;background:var(--acc2);border-radius:7px;padding:4px 7px;display:flex;gap:6px;align-items:center;justify-content:space-between}
-dialog{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0;width:min(720px,94vw);max-height:90vh}
-dialog::backdrop{background:#0006}
-.dh{padding:12px 16px;border-bottom:1px solid var(--line);font-weight:600;display:flex;justify-content:space-between}
+.sug{font-size:12px;background:var(--acc2);border-radius:8px;padding:4px 7px;display:flex;gap:6px;align-items:center;justify-content:space-between}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:0;width:min(760px,94vw);max-height:90vh;box-shadow:0 20px 50px #0004}
+dialog::backdrop{background:#0d1f2d88}
+.dh{padding:12px 16px;border-bottom:1px solid var(--line);font:700 17px var(--disp);display:flex;justify-content:space-between;align-items:center;background:var(--alt);border-top:4px solid var(--tar)}
 .db{padding:14px 16px;overflow:auto;max-height:calc(90vh - 120px)}
 .df{padding:10px 16px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end}
 .fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
-.fg label{display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:3px}
+.fg label{display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:3px;font-weight:600}
 .fg label.w{grid-column:1/-1}
 .fg input,.fg select{width:100%}
 .diff td{font-size:13px}.diff .old{color:var(--neg);text-decoration:line-through}.diff .new{color:var(--pos)}
@@ -54,14 +77,18 @@ dialog::backdrop{background:#0006}
 .files a{display:flex;flex-direction:column;align-items:center;gap:4px;width:120px;font-size:11px;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:6px;word-break:break-all}
 .files img{width:100%;height:90px;object-fit:cover;border-radius:5px}
 .files .doc{height:90px;display:flex;align-items:center;justify-content:center;font-size:28px}
-#login{max-width:360px;margin:12vh auto}
-#login h2{margin-top:0}
+.pdfbox{border:1px dashed var(--line);border-radius:10px;padding:4px 12px 8px;margin-top:14px;background:var(--alt)}
+#login{max-width:380px;margin:10vh auto;border-top:4px solid var(--tar);text-align:left}
+#login .lg{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+#login .lg img{height:70px}
+#login h2{margin:0;font:700 22px var(--disp);color:var(--acc)}
 #login input{width:100%;margin-bottom:8px}
-.msg{padding:8px 10px;border-radius:7px;background:var(--warnbg);color:var(--warn);margin:8px 0;font-size:13px}
-.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:8px;z-index:50}
+.msg{padding:8px 10px;border-radius:8px;background:var(--warnbg);color:var(--warn);margin:8px 0;font-size:13px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--blau-d);color:#fff;padding:9px 16px;border-radius:10px;z-index:50;border-left:4px solid var(--tar);box-shadow:0 6px 20px #0003}
 .cand{border:1px solid var(--line);border-radius:8px;padding:8px;margin-bottom:6px;display:flex;justify-content:space-between;gap:10px;align-items:center}
-h3{font-size:14px;margin:18px 0 8px}
-@media (max-width:640px){main{padding:12px}header{padding:8px 12px}}
+h3{font:700 15px var(--disp);margin:18px 0 8px;color:var(--acc)}
+a{color:var(--acc)}
+@media (max-width:640px){main{padding:12px}header{padding:8px 12px}.brand img{height:34px}}
 </style>
 </head>
 <body>
@@ -73,7 +100,23 @@ const SB_KEY='sb_publishable_4AChtQfOPEeQnwyf1x2dhQ_xhQeqn5-';
 const sb=supabase.createClient(SB_URL,SB_KEY);
 const $=s=>document.querySelector(s);
 const esc=v=>v==null?'':String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const eur=v=>v==null||v===''?'':Number(v).toLocaleString('ca-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+// 2.100,00 (amb punt de milers sempre; Intl en català no agrupa els números de 4 xifres)
+const num2=v=>{const n=Number(v),a=Math.abs(n).toFixed(2).split('.');return (n<0&&Math.abs(n)>=0.005?'-':'')+a[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.')+','+a[1];};
+const eur=v=>v==null||v===''?'':num2(v)+' €';
+// Cerca: sense accents ni majúscules ("o" troba "ó")
+const fold=s=>String(s??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+// Si la cerca és un import (p. ex. "45", "45,50", "1.500", "-120 €") retorna els dígits per comparar; si no, null
+function amtQ(q){const t=String(q||'').replace(/€/g,'').trim();if(!/^[-+]?\d[\d.,\s]*$/.test(t))return null;return t.replace(/[\s+-]/g,'');}
+function amtVal(t){if(t.includes(','))return parseFloat(t.replace(/\./g,'').replace(',','.'));if(/^\d{1,3}(\.\d{3})+$/.test(t))return parseFloat(t.replace(/\./g,''));return parseFloat(t);}
+function amtHit(t,v){if(v==null||v==='')return false;const a=Math.abs(Number(v)),n=amtVal(t);if(!isNaN(n)&&Math.round(a*100)===Math.round(n*100))return true;
+  return a.toFixed(2).replace('.',',').startsWith(t.replace(/\./g,''));}
+// Coincideix amb el text o (si és un número) amb algun dels imports
+function hit(q,texts,amounts=[]){if(!q.trim())return true;const a=amtQ(q);if(a&&amounts.some(v=>amtHit(a,v)))return true;return fold(texts.join(' ')).includes(fold(q));}
+// Cercadors: no es tornen a dibuixar mentre s'escriu un accent (tecla morta), així "´" + "o" dona "ó"
+function bindSearch(el,key,draw){let comp=false;const go=()=>{S.q[key]=el.value;draw();};
+  el.addEventListener('compositionstart',()=>comp=true);
+  el.addEventListener('compositionend',()=>{comp=false;go();});
+  el.addEventListener('input',e=>{if(e.isComposing||comp)return;go();});}
 const fd=d=>d?d.split('-').reverse().join('/'):'';
 const cents=v=>Math.round(Number(v)*100);
 const norm=s=>String(s||'').toUpperCase().trim().replace(/\s+/g,' ');
@@ -94,7 +137,7 @@ async function boot(){
   if(session){S.user=session.user;start();}else login();
 }
 function login(msg){
-  $('#app').innerHTML=`<div id="login" class="card"><h2>Tresoreria Marrecs</h2>
+  $('#app').innerHTML=`<div id="login" class="card"><div class="lg"><img src="assets/logo-marrecs.png" alt="Marrecs de Salt"><h2>Tresoreria<br>Marrecs de Salt</h2></div>
   <input id="le" type="email" placeholder="correu@exemple.cat" autocomplete="email">
   <input id="lp" type="password" placeholder="Contrasenya" autocomplete="current-password">
   ${msg?`<div class="msg">${esc(msg)}</div>`:''}
@@ -125,8 +168,8 @@ async function loadAll(){
       all(()=>sb.from('categories_clt').select('*').order('ordre')),
       all(()=>sb.from('subvencions').select('*').order('any_sub',{ascending:false}).order('ens')),
       all(()=>sb.from('pressupost_clt').select('*'))]);
-    Object.assign(S,{fact:f,desp:d,mov:m,conc:c,cats,clt,sub:sv,pres:pr});
-  }catch(e){fail(e)}
+    Object.assign(S,{fact:f,desp:d,mov:m,conc:c,cats,clt,sub:sv,pres:pr});return true;
+  }catch(e){fail(e);return false;}
 }
 const catNom=id=>S.cats.find(c=>c.id===id)?.nom||'';
 const cltNom=c=>S.clt.find(x=>x.codi===c)?.nom||'';
@@ -135,16 +178,20 @@ const yr=d=>d?+d.slice(0,4):null;
 /* ---------- LAYOUT ---------- */
 const TABS={resum:'Resum',factures:'Factures emeses',despeses:'Despeses',subvencions:'Subvencions',banc:'Banc'};
 function render(){
-  $('#app').innerHTML=`<header><h1>Tresoreria Marrecs</h1><nav>${Object.entries(TABS).map(([k,v])=>`<button data-t="${k}" class="${S.tab===k?'on':''}">${v}</button>`).join('')}</nav><span class="sp"></span>
+  $('#app').innerHTML=`<header><div class="brand"><img src="assets/logo-marrecs.png" alt=""><h1><small>Marrecs de Salt</small>Tresoreria</h1></div><nav>${Object.entries(TABS).map(([k,v])=>`<button data-t="${k}" class="${S.tab===k?'on':''}">${v}</button>`).join('')}</nav><span class="sp"></span>
   <select id="per" title="Període">${Object.entries(PERS).map(([k,v])=>`<option value="${k}" ${S.per.k===k?'selected':''}>${v}</option>`).join('')}</select>
   ${S.per.k==='cust'?`<input type="date" id="pf" value="${S.per.from||''}"> – <input type="date" id="pt" value="${S.per.to||''}">`:''}
-  <span class="mut" style="font-size:12px">${esc(S.membre.nom||S.user.email)} · ${S.membre.rol}</span><button class="b sm" id="out">Sortir</button></header><main id="m"></main>`;
+  <button class="b sm o" id="rf" title="Torna a carregar les dades de la base de dades (sense F5)">↻ Actualitzar dades</button>
+  <span class="who">${esc(S.membre.nom||S.user.email)} · ${S.membre.rol}</span><button class="b sm" id="out">Sortir</button></header><main id="m"></main>`;
   document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;render()});
   $('#per').onchange=e=>{S.per.k=e.target.value;if(e.target.value==='cust'&&!S.per.from){const r=perRange('any');S.per.from=r[0];S.per.to=r[1];}render()};
   if($('#pf')){$('#pf').onchange=e=>{S.per.from=e.target.value;render()};$('#pt').onchange=e=>{S.per.to=e.target.value;render()};}
   $('#out').onclick=()=>sb.auth.signOut();
+  $('#rf').onclick=refresh;
   ({resum:vResum,factures:vFact,despeses:vDesp,subvencions:vSub,banc:vBanc})[S.tab]();
 }
+async function refresh(){const b=$('#rf');if(b){b.disabled=true;b.textContent='↻ Actualitzant…';}
+  const ok=await loadAll();render();if(ok)toast('Dades actualitzades');}
 const PERS={any:'Any actual',anyant:'Any anterior',trim:'Trimestre actual',mes:'Mes actual',mesant:'Mes anterior',tot:'Tot',cust:'Dates personalitzades'};
 const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 function perRange(k=S.per.k){const n=new Date(),Y=n.getFullYear(),M=n.getMonth();
@@ -164,6 +211,7 @@ function fieldHtml(f,v){
   else if(f.t==='bool')inp=`<select id="${id}"><option value="true" ${v?'selected':''}>Sí</option><option value="false" ${!v?'selected':''}>No</option></select>`;
   else if(f.t==='area')inp=`<textarea id="${id}">${esc(v)}</textarea>`;
   else if(f.t==='date')inp=`<span class="dclr"><input id="${id}" type="date" value="${esc(v)}"><button type="button" class="b sm" title="Esborra la data" onclick="this.previousElementSibling.value='';this.previousElementSibling.dispatchEvent(new Event('change',{bubbles:true}))">Esborra</button></span>`;
+  else if(f.list)inp=`<input id="${id}" type="text" list="dl_${f.k}" autocomplete="off" value="${esc(v)}"><datalist id="dl_${f.k}">${[...new Set(f.list())].map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`;
   else inp=`<input id="${id}" type="${f.t==='num'?'number':'text'}" ${f.t==='num'?'step="0.01"':''} value="${esc(v)}">`;
   return `<label class="${f.w?'w':''}">${esc(f.l)}${inp}</label>`;
 }
@@ -232,28 +280,112 @@ function factTable(F){
   return `<table><tr><th>Núm.</th><th>Data</th><th>Client</th><th>Concepte</th><th class="n">Import</th><th>Estat</th><th>Enviada</th><th>Cobrada</th><th>PDF</th><th>Observacions</th></tr>
   ${F.map(f=>`<tr class="cl" data-f="${f.id}"><td class="nw">${esc(f.num)}</td><td class="nw">${fd(f.data)}</td><td>${esc(f.client)}</td><td>${esc(f.concepte)}</td><td class="n">${eur(f.import)}</td><td>${pillE(f.estat)}</td><td class="nw">${fd(f.data_enviament)}</td><td class="nw">${fd(f.data_cobrament)}</td><td>${f.fitxer_path?`<button class="b sm" data-po="${f.id}" title="Obre el PDF">📄</button>`:''}</td><td class="mut" style="font-size:12px;max-width:280px">${esc(f.observacions)}</td></tr>`).join('')}</table>`;
 }
-const FFIELDS=[{k:'num',l:'Número'},{k:'data',l:'Data',t:'date'},{k:'client',l:'Client'},{k:'nif_client',l:'NIF client'},{k:'concepte',l:'Concepte',w:1},{k:'import',l:'Import (€)',t:'num'},
+const FFIELDS=[{k:'num',l:'Número'},{k:'data',l:'Data',t:'date'},{k:'client',l:'Client (nom fiscal, surt al PDF)',list:()=>clientsCon().map(c=>c.client)},{k:'nif_client',l:'NIF client'},
+  {k:'adreca_client',l:'Adreça del client (per al PDF; una línia per carrer i una per CP i població)',t:'area',w:1},
+  {k:'concepte',l:'Concepte (curt, per a la llista)',w:1},{k:'text_factura',l:'Text del concepte al PDF (si el deixes buit, s\'hi posa el concepte curt)',t:'area',w:1},{k:'import',l:'Import (€)',t:'num'},
   {k:'estat',l:'Estat',t:'sel',o:()=>FEST.map(e=>[e,e])},{k:'canal',l:'Canal d\'enviament',t:'sel',o:()=>[['',''],['e.FACT','e.FACT'],['FACe','FACe'],['Correu','Correu'],['Altres','Altres']]},
   {k:'data_enviament',l:'Data enviament',t:'date'},{k:'data_cobrament',l:'Data cobrament',t:'date'},
   {k:'clt_codi',l:'Partida d\'ingrés',t:'sel',o:()=>[['',''],...S.clt.filter(c=>c.tipus==='ingres').map(c=>[c.codi,c.codi+' '+c.nom])]},{k:'observacions',l:'Observacions',t:'area',w:1}];
-function bindFact(){document.querySelectorAll('tr[data-f]').forEach(t=>t.onclick=()=>{const f=S.fact.find(x=>x.id===t.dataset.f);if(!pot())return;editRecord({title:'Factura '+f.num,fields:FFIELDS,rec:{...f},table:'factures_emeses',extra:`<div id="fpdfbox">${factPdfBox(f)}</div>`})});}
+function openFact(id){const f=S.fact.find(x=>x.id===id);if(!f||!pot())return;editRecord({title:'Factura '+f.num,fields:FFIELDS,rec:{...f},table:'factures_emeses',extra:`<div id="fpdfbox" class="pdfbox">${factPdfBox(f)}</div>`});}
+function bindFact(){document.querySelectorAll('tr[data-f]').forEach(t=>t.onclick=()=>openFact(t.dataset.f));}
 function factPdfBox(f){
   return `<h3>PDF de la factura</h3><div class="bar">${f.fitxer_path?`<button type="button" class="b sm" data-po="${f.id}">📄 Obre</button><button type="button" class="b sm" data-pd="${f.id}">⬇ Descarrega</button>${pot()?`<button type="button" class="b sm" data-px="${f.id}">Treu el PDF</button>`:''}`:'<span class="mut">Encara no hi ha cap PDF.</span>'}</div>
-  ${pot()?`<div class="bar"><input type="file" id="fpdf" accept="application/pdf,.pdf"><button type="button" class="b sm p" data-pu="${f.id}">${f.fitxer_path?'Substitueix':'Puja'}</button></div>`:''}`;
+  ${pot()?`<div class="bar"><button type="button" class="b sm o" data-pg="${f.id}" title="Crea el PDF amb el format de les factures de la colla a partir de les dades desades">🧾 ${f.fitxer_path?'Torna a generar el PDF':'Genera el PDF'}</button>
+  <span class="mut" style="font-size:12px">Es fa amb les dades <b>desades</b>: si canvies algun camp, desa'l abans.</span></div>
+  <div class="bar"><span class="mut" style="font-size:12px">…o puja'n un de fet a part:</span><input type="file" id="fpdf" accept="application/pdf,.pdf"><button type="button" class="b sm p" data-pu="${f.id}">${f.fitxer_path?'Substitueix':'Puja'}</button></div>`:''}`;
 }
+// Clients coneguts (de factures anteriors) per autocompletar NIF i adreça
+function clientsCon(){const m=new Map();[...S.fact].sort((a,b)=>String(a.data).localeCompare(String(b.data))).forEach(f=>{if(!f.client)return;const k=fold(f.client);const o=m.get(k)||{};m.set(k,{client:f.client,nif_client:f.nif_client||o.nif_client,adreca_client:f.adreca_client||o.adreca_client});});return [...m.values()];}
+document.addEventListener('change',e=>{
+  if(e.target.id!=='f_client')return;const c=clientsCon().find(x=>fold(x.client)===fold(e.target.value));if(!c)return;
+  const n=$('#f_nif_client'),a=$('#f_adreca_client');let fet=false;
+  if(n&&!n.value&&c.nif_client){n.value=c.nif_client;fet=true;}if(a&&!a.value&&c.adreca_client){a.value=c.adreca_client;fet=true;}
+  if(fet)toast('NIF i adreça omplerts amb la darrera factura d\'aquest client');
+});
 const pdfName=f=>String(f.num||'factura').replace(/[\/\\:*?"<>|]/g,'-')+'.pdf';
 async function pdfUrl(f,download){const {data,error}=await sb.storage.from('documents').createSignedUrl(f.fitxer_path,3600,download?{download:pdfName(f)}:undefined);if(error)throw error;return data.signedUrl;}
+/* ---------- PDF DE LA FACTURA (mateix format que les A26 fetes fins ara) ---------- */
+const COLLA={nom:'Colla Castellera Marrecs de Salt',adreca:'Sant Antoni 1',cp:'17190 Salt',nif:'G17462771',mails:'marrecs@gmail.com | tresoreria@marrecs.cat',iban:'ES02 0081 0120 3300 0122 2932'};
+let pdfLib=null;
+function loadScript(src){return new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>ko(new Error('No s\'ha pogut carregar '+src));document.head.appendChild(s);});}
+async function b64(url){const r=await fetch(url);if(!r.ok)throw new Error('No s\'ha pogut carregar '+url);const u=new Uint8Array(await r.arrayBuffer());let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s);}
+async function pdfAssets(){
+  if(pdfLib)return pdfLib;
+  if(!window.jspdf)await loadScript('https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js');
+  const [reg,bold,logo]=await Promise.all([b64('assets/fonts/DejaVuSans.ttf'),b64('assets/fonts/DejaVuSans-Bold.ttf'),b64('assets/logo-marrecs.png')]);
+  return pdfLib={reg,bold,logo};
+}
+async function facturaPdf(f){
+  const A=await pdfAssets();const doc=new window.jspdf.jsPDF({unit:'pt',format:'a4',compress:true});
+  doc.addFileToVFS('DejaVuSans.ttf',A.reg);doc.addFont('DejaVuSans.ttf','DejaVu','normal');
+  doc.addFileToVFS('DejaVuSans-Bold.ttf',A.bold);doc.addFont('DejaVuSans-Bold.ttf','DejaVu','bold');
+  doc.setProperties({title:'Factura '+f.num,author:COLLA.nom,creator:'Tresoreria Marrecs de Salt'});
+  const GR=[107,107,107],BK=[0,0,0],FS=8.5,LH=14,W=doc.internal.pageSize.getWidth();
+  const T=(t,x,y,o={})=>{doc.setFont('DejaVu',o.b?'bold':'normal');doc.setFontSize(o.s||FS);doc.setTextColor(...(o.c||BK));doc.text(String(t??''),x,y-0.16*(o.s||FS),o.r?{align:'right'}:undefined);};
+  doc.addImage('data:image/png;base64,'+A.logo,'PNG',398,82,88.9,137);
+  T('FACTURA',67,249.7,{s:22});
+  // Dades de la factura
+  T('Data:',112,291.4,{c:GR,r:1});T(fd(f.data),193,291.4,{r:1});
+  T('Número:',112,305.4,{c:GR,r:1});T(f.num,193,305.4,{r:1});
+  // Client
+  doc.setFont('DejaVu','normal');doc.setFontSize(FS);
+  const nom=doc.splitTextToSize(String(f.client||''),205);
+  T('Nom:',312,291.4,{c:GR,r:1});nom.forEach((l,i)=>T(l,321,291.4+i*LH));
+  let y=291.4+nom.length*LH+15;
+  T('NIF/CIF:',312,y,{c:GR,r:1});T(f.nif_client||'',321,y);y+=LH;
+  const adr=String(f.adreca_client||'').split(/\r?\n/).map(s=>s.trim()).filter(Boolean).flatMap(l=>doc.splitTextToSize(l,205));
+  if(adr.length){T('Adreça:',312,y,{c:GR,r:1});adr.forEach((l,i)=>T(l,321,y+i*LH));}
+  // Taula del concepte
+  doc.setDrawColor(0);doc.setLineWidth(0.7);doc.rect(62,395,473,171);doc.line(62,409,535,409);doc.line(437,395,437,566);
+  T('Concepte',65,406.9,{c:GR});T('Import',532.5,406.9,{c:GR,r:1});
+  doc.setFont('DejaVu','normal');doc.setFontSize(FS);
+  const txt=String(f.text_factura||f.concepte||'').split(/\r?\n/).flatMap(l=>doc.splitTextToSize(l,335));
+  txt.slice(0,8).forEach((l,i)=>T(l,65,449.4+i*LH));T(eur(f.import),532.5,449.4,{r:1});
+  // Pagament i totals
+  T('Forma de pagament:',65,580.4,{c:GR});T('Transferència bancària',170,580.4);
+  T('Compte:',65,594.4,{c:GR});T(COLLA.iban,170,594.4);
+  T('Titular:',65,608.4,{c:GR});T(COLLA.nom,170,608.4);
+  T('Base imposable:',433,580.4,{r:1});T(eur(f.import),532.5,580.4,{r:1});
+  T('IVA:',433,594.4,{r:1});T(eur(0),532.5,594.4,{r:1});
+  T('Total factura:',433,609.4,{r:1});T(eur(f.import),532.5,609.4,{r:1,b:1});
+  T('Aquesta factura està exempta d\'IVA (llei 37/1992, article 20.1.14)',65,681.4);
+  // Peu centrat
+  const parts=[[COLLA.nom,1],[` | ${COLLA.adreca} | ${COLLA.cp} | `,0],[COLLA.nif,1]];
+  const wd=([t,b])=>{doc.setFont('DejaVu',b?'bold':'normal');doc.setFontSize(FS);return doc.getTextWidth(t);};
+  let x=(W-parts.reduce((a,p)=>a+wd(p),0))/2;parts.forEach(p=>{T(p[0],x,753.4,{b:p[1]});x+=wd(p);});
+  doc.setFont('DejaVu','normal');doc.setTextColor(0);
+  doc.text(COLLA.mails,W/2,766,{align:'center'});doc.text('IBAN: '+COLLA.iban,W/2,780,{align:'center'});
+  return doc.output('blob');
+}
 // Delegated in capture phase so the PDF buttons don't also open the row's edit dialog.
 document.addEventListener('click',async e=>{
-  const b=e.target.closest('[data-po],[data-pd],[data-px],[data-pu]');if(!b)return;
+  const b=e.target.closest('[data-po],[data-pd],[data-px],[data-pu],[data-pg]');if(!b)return;
   e.stopPropagation();e.preventDefault();
-  const id=b.dataset.po||b.dataset.pd||b.dataset.px||b.dataset.pu;const f=S.fact.find(x=>x.id===id);if(!f)return;
+  const id=b.dataset.po||b.dataset.pd||b.dataset.px||b.dataset.pu||b.dataset.pg;const f=S.fact.find(x=>x.id===id);if(!f)return;
   const refresh=async()=>{await loadAll();const nf=S.fact.find(x=>x.id===id);const box=$('#fpdfbox');if(box&&nf)box.innerHTML=factPdfBox(nf);render();};
   try{
     if(b.dataset.po||b.dataset.pd){const w=b.dataset.po?window.open('','_blank'):null;const u=await pdfUrl(f,!!b.dataset.pd);if(w)w.location=u;else location.href=u;return;}
     if(b.dataset.px){if(!confirm(`Treure el PDF de la factura ${f.num}?`))return;
       const old=f.fitxer_path;const r=await sb.from('factures_emeses').update({fitxer_path:null}).eq('id',f.id);if(r.error)throw r.error;
       await sb.storage.from('documents').remove([old]);toast('PDF tret');return refresh();}
+    if(b.dataset.pg){
+      const falta=[!f.num&&'número',!f.data&&'data',!f.client&&'client',(f.import==null)&&'import'].filter(Boolean);
+      if(falta.length)return alert('Falta: '+falta.join(', ')+'. Omple-ho i desa abans de generar el PDF.');
+      const avis=[!f.nif_client&&'NIF del client',!f.adreca_client&&'adreça del client'].filter(Boolean);
+      if(avis.length&&!confirm(`La factura no té ${avis.join(' ni ')}. Vols generar el PDF igualment?`))return;
+      if(f.fitxer_path&&!confirm(`La factura ${f.num} ja té un PDF. El vols substituir pel que es generarà ara?`))return;
+      const w=window.open('','_blank');
+      b.disabled=true;b.textContent='Generant…';
+      try{
+        const blob=await facturaPdf(f);
+        const path=`factures/${f.id}/${Date.now()}_${pdfName(f).replace(/[^\w.\-]+/g,'_')}`;
+        const up=await sb.storage.from('documents').upload(path,blob,{contentType:'application/pdf'});if(up.error)throw up.error;
+        const old=f.fitxer_path;const r=await sb.from('factures_emeses').update({fitxer_path:path}).eq('id',f.id);if(r.error)throw r.error;
+        if(old)await sb.storage.from('documents').remove([old]);
+        f.fitxer_path=path;
+        if(w)w.location=await pdfUrl(f,false);
+      }catch(err){if(w)w.close();throw err;}
+      toast('PDF generat i desat a la factura');return refresh();}
     if(b.dataset.pu){const file=$('#fpdf')?.files[0];if(!file)return toast('Tria primer el fitxer PDF');
       if(!/pdf$/i.test(file.type)&&!/\.pdf$/i.test(file.name))return toast('Ha de ser un PDF');
       b.disabled=true;b.textContent='Pujant…';
@@ -272,15 +404,18 @@ document.addEventListener('change',e=>{
   if(v==='Emesa')env.value='';else if(v!=='Anul·lada'&&!env.value)env.value=today;
 });
 function vFact(){
-  const q=S.q.f||'';const F=S.fact.filter(f=>inAny(f.data)&&(!q||norm(Object.values(f).join(' ')).includes(norm(q)))&&(!S.q.fe||f.estat===S.q.fe));
-  const tot=F.reduce((s,f)=>s+(f.estat==='Anul·lada'?0:Number(f.import)),0);
-  $('#m').innerHTML=`<div class="bar"><input id="qf" placeholder="Cerca…" value="${esc(q)}"><select id="fe"><option value="">Tots els estats</option>${FEST.map(e=>`<option ${S.q.fe===e?'selected':''}>${e}</option>`).join('')}</select>
-  <span class="mut">${F.length} factures · ${eur(tot)}</span><span class="sp"></span>${pot()?'<button class="b p" id="nf">+ Nova factura</button>':''}</div><div class="tw">${factTable(F)}</div>`;
-  $('#qf').oninput=e=>{S.q.f=e.target.value;const p=e.target.selectionStart;vFact();$('#qf').focus();$('#qf').setSelectionRange(p,p)};
-  $('#fe').onchange=e=>{S.q.fe=e.target.value;vFact()};
+  $('#m').innerHTML=`<div class="bar"><input id="qf" placeholder="Cerca client, concepte, número o import…" value="${esc(S.q.f||'')}" style="min-width:260px"><select id="fe"><option value="">Tots els estats</option>${FEST.map(e=>`<option ${S.q.fe===e?'selected':''}>${e}</option>`).join('')}</select>
+  <span class="mut" id="fcnt"></span><span class="sp"></span>${pot()?'<button class="b o" id="nf">+ Nova factura</button>':''}</div><div class="tw" id="fres"></div>`;
+  const draw=()=>{const q=S.q.f||'';
+    const F=S.fact.filter(f=>inAny(f.data)&&hit(q,[f.num,f.client,f.nif_client,f.concepte,f.text_factura,f.observacions,f.estat,f.canal,fd(f.data)],[f.import])&&(!S.q.fe||f.estat===S.q.fe));
+    const tot=F.reduce((s,f)=>s+(f.estat==='Anul·lada'?0:Number(f.import)),0);
+    $('#fcnt').textContent=`${F.length} factures · ${eur(tot)}`;$('#fres').innerHTML=factTable(F);bindFact();};
+  bindSearch($('#qf'),'f',draw);
+  $('#fe').onchange=e=>{S.q.fe=e.target.value;draw()};
   if($('#nf'))$('#nf').onclick=()=>{const y=new Date().getFullYear()%100;const nums=S.fact.map(f=>f.num).filter(n=>n.startsWith('A'+y+'-')).map(n=>+n.split('-')[1]).sort((a,b)=>b-a);
-    editRecord({title:'Nova factura',fields:FFIELDS,rec:{num:`A${y}-${String((nums[0]||0)+1).padStart(3,'0')}`,data:new Date().toISOString().slice(0,10),estat:'Emesa',clt_codi:'I.3'},table:'factures_emeses',extra:'<h3>PDF de la factura</h3><p class="mut" style="font-size:12px">Desa primer la factura; després, obre-la i hi podràs pujar el PDF.</p>'})};
-  bindFact();
+    editRecord({title:'Nova factura',fields:FFIELDS,rec:{num:`A${y}-${String((nums[0]||0)+1).padStart(3,'0')}`,data:iso(new Date()),estat:'Emesa',clt_codi:'I.3'},table:'factures_emeses',
+      extra:'<div class="pdfbox"><h3>PDF de la factura</h3><p class="mut" style="font-size:12px">Quan desis la factura s\'obrirà de nou i podràs prémer <b>«Genera el PDF»</b>.</p></div>',onSaved:d=>openFact(d.id)})};
+  draw();
 }
 
 /* ---------- DESPESES ---------- */
@@ -292,22 +427,25 @@ const DFIELDS=[{k:'data',l:'Data',t:'date'},{k:'proveidor',l:'Proveïdor'},{k:'n
   {k:'mitja_pagament',l:'Mitjà de pagament',t:'sel',o:()=>[['',''],['Transferència','Transferència'],['Domiciliació','Domiciliació'],['Targeta','Targeta'],['Efectiu','Efectiu'],['Bizum','Bizum']]},
   {k:'comptabilitzada',l:'Comptabilitzada',t:'bool'},{k:'comentaris',l:'Comentaris',t:'area',w:1}];
 function vDesp(){
-  const q=S.q.d||'';
-  const D=S.desp.filter(d=>inAny(d.data)&&(!q||norm([d.concepte,d.proveidor,d.persona,d.num_factura,d.comentaris,catNom(d.categoria_id)].join(' ')).includes(norm(q)))
-    &&(!S.q.clt||d.clt_codi===S.q.clt)&&(!S.q.cat||String(d.categoria_id)===S.q.cat)&&pgFilter(d));
-  const tot=D.reduce((s,d)=>s+Number(d.total||0),0);
-  $('#m').innerHTML=`<div class="bar"><input id="qd" placeholder="Cerca proveïdor, concepte, persona…" value="${esc(q)}" style="min-width:240px">
+  $('#m').innerHTML=`<div class="bar"><input id="qd" placeholder="Cerca proveïdor, concepte, persona o import…" value="${esc(S.q.d||'')}" style="min-width:260px">
   <select id="dc"><option value="">Totes les categories</option>${S.cats.filter(c=>c.tipus==='despesa').map(c=>`<option value="${c.id}" ${S.q.cat==c.id?'selected':''}>${esc(c.nom)}</option>`).join('')}</select>
   <select id="dl"><option value="">Totes les partides</option>${S.clt.filter(c=>c.tipus==='despesa').map(c=>`<option value="${c.codi}" ${S.q.clt===c.codi?'selected':''}>${c.codi} ${esc(c.nom)}</option>`).join('')}</select>
   <select id="dp">${[['','Totes'],['false','No pagades (totes)'],['fer','Transferència per fer'],['firma','Per firmar'],['true','Pagades']].map(([v,l])=>`<option value="${v}" ${(S.q.pg||'')===v?'selected':''}>${l}</option>`).join('')}</select>
-  <span class="mut">${D.length} · ${eur(tot)}</span><span class="sp"></span>${pot()?'<button class="b p" id="nd">+ Nova despesa</button>':''}</div>
-  <div class="tw"><table><tr><th>Data</th><th>Proveïdor</th><th>Concepte</th><th class="n">Total</th><th>Categoria</th><th>Partida</th><th>Persona</th><th>Pagada</th><th>📎</th></tr>
+  <span class="mut" id="dcnt"></span><span class="sp"></span>${pot()?'<button class="b o" id="nd">+ Nova despesa</button>':''}</div>
+  <div class="tw" id="dres"></div>`;
+  const draw=()=>{const q=S.q.d||'';
+    const D=S.desp.filter(d=>inAny(d.data)&&hit(q,[d.concepte,d.proveidor,d.persona,d.num_factura,d.comentaris,d.nif_proveidor,catNom(d.categoria_id)],[d.total,d.base])
+      &&(!S.q.clt||d.clt_codi===S.q.clt)&&(!S.q.cat||String(d.categoria_id)===S.q.cat)&&pgFilter(d));
+    const tot=D.reduce((s,d)=>s+Number(d.total||0),0);
+    $('#dcnt').textContent=`${D.length} · ${eur(tot)}`;
+    $('#dres').innerHTML=`<table><tr><th>Data</th><th>Proveïdor</th><th>Concepte</th><th class="n">Total</th><th>Categoria</th><th>Partida</th><th>Persona</th><th>Pagada</th><th>📎</th></tr>
   ${D.map(d=>`<tr class="cl" data-d="${d.id}"><td class="nw">${fd(d.data)}</td><td>${esc(d.proveidor)}</td><td>${esc(d.concepte)}</td><td class="n">${eur(d.total)}</td><td>${esc(catNom(d.categoria_id))}</td>
-  <td class="nw" title="${esc(cltNom(d.clt_codi))}">${esc(d.clt_codi||'—')}${d.clt_manual?' ✎':''}</td><td>${esc(d.persona)}</td><td class="nw">${pagPill(d)}</td><td>${d.despesa_fitxers?.[0]?.count?'📎'+(d.despesa_fitxers[0].count>1?d.despesa_fitxers[0].count:''):''}</td></tr>`).join('')}</table></div>`;
-  $('#qd').oninput=e=>{S.q.d=e.target.value;const p=e.target.selectionStart;vDesp();$('#qd').focus();$('#qd').setSelectionRange(p,p)};
-  $('#dc').onchange=e=>{S.q.cat=e.target.value;vDesp()};$('#dl').onchange=e=>{S.q.clt=e.target.value;vDesp()};$('#dp').onchange=e=>{S.q.pg=e.target.value;vDesp()};
-  if($('#nd'))$('#nd').onclick=()=>despDlg({data:new Date().toISOString().slice(0,10),pagada:false,comptabilitzada:false,origen:'manual',iva_pct:'21'});
-  document.querySelectorAll('tr[data-d]').forEach(t=>t.onclick=()=>despDlg({...S.desp.find(x=>x.id===t.dataset.d)}));
+  <td class="nw" title="${esc(cltNom(d.clt_codi))}">${esc(d.clt_codi||'—')}${d.clt_manual?' ✎':''}</td><td>${esc(d.persona)}</td><td class="nw">${pagPill(d)}</td><td>${d.despesa_fitxers?.[0]?.count?'📎'+(d.despesa_fitxers[0].count>1?d.despesa_fitxers[0].count:''):''}</td></tr>`).join('')}</table>`;
+    document.querySelectorAll('tr[data-d]').forEach(t=>t.onclick=()=>despDlg({...S.desp.find(x=>x.id===t.dataset.d)}));};
+  bindSearch($('#qd'),'d',draw);
+  $('#dc').onchange=e=>{S.q.cat=e.target.value;draw()};$('#dl').onchange=e=>{S.q.clt=e.target.value;draw()};$('#dp').onchange=e=>{S.q.pg=e.target.value;draw()};
+  if($('#nd'))$('#nd').onclick=()=>despDlg({data:iso(new Date()),pagada:false,comptabilitzada:false,origen:'manual',iva_pct:'21'});
+  draw();
 }
 function pgFilter(d){const v=S.q.pg||'';return v===''||(v==='true'?d.pagada:v==='false'?!d.pagada:v==='firma'?!d.pagada&&!!d.data_transferencia:!d.pagada&&!d.data_transferencia);}
 function pagPill(d){
@@ -410,28 +548,31 @@ function candidates(m){
 function saltsSaldo(){const j={};for(let i=0;i<S.mov.length-1;i++){const a=S.mov[i],b=S.mov[i+1];if(a.saldo!=null&&b.saldo!=null&&cents(a.saldo-a.import)!==cents(b.saldo))j[a.id]=a.saldo-a.import-b.saldo;}return j;}
 function vBanc(){
   const J=saltsSaldo(),nJ=Object.keys(J).length;
-  const q=S.q.b||'',fe=S.q.be??'pendent';
-  const qn=/^[-+]?[\d.,\s€]+$/.test(q.trim())?pnum(q.replace(/\s|€/g,'')):null;
-  const M=S.mov.filter(m=>inAny(m.data)&&(!fe||m.estat===fe)&&(!q||(qn!=null?(cents(Math.abs(m.import))===cents(Math.abs(qn))||String(Math.abs(m.import).toFixed(2)).replace('.',',').startsWith(q.trim().replace(/^[-+]/,'').replace(/\./g,''))):norm(m.concepte+' '+(m.anotacio||'')).includes(norm(q)))));
-  const show=M;
-  $('#m').innerHTML=`<div class="bar"><input id="qb" placeholder="Cerca concepte, anotació o import…" value="${esc(q)}" style="min-width:240px">
+  const fe=S.q.be??'pendent';
+  $('#m').innerHTML=`<div class="bar"><input id="qb" placeholder="Cerca concepte, anotació o import…" value="${esc(S.q.b||'')}" style="min-width:240px">
   <select id="be">${[['pendent','Pendents'],['conciliat','Conciliats'],['ignorat','Ignorats'],['','Tots']].map(([v,l])=>`<option value="${v}" ${fe===v?'selected':''}>${l}</option>`).join('')}</select>
-  <span class="mut">${M.length} moviments · ${eur(M.reduce((a,m)=>a+Number(m.import),0))}</span>${nJ?`<span class="pill no">⚠ ${nJ} salts de saldo</span>`:'<span class="pill ok" title="Cada saldo = saldo anterior ± import">Saldo quadrat</span>'}${fe?'<span class="mut" style="font-size:12px">(filtre actiu: el saldo salta perquè s\'amaguen moviments; tria «Tots» per veure\'n l\'evolució)</span>':''}<span class="sp"></span>
+  <span class="mut" id="bcnt"></span>${nJ?`<span class="pill no">⚠ ${nJ} salts de saldo</span>`:'<span class="pill ok" title="Cada saldo = saldo anterior ± import">Saldo quadrat</span>'}${fe?'<span class="mut" style="font-size:12px">(filtre actiu: el saldo salta perquè s\'amaguen moviments; tria «Tots» per veure\'n l\'evolució)</span>':''}<span class="sp"></span>
   ${pot()?`<label class="b" style="cursor:pointer">⬆ Importa extracte (.xlsx, .xls, .csv)<input type="file" id="ext" accept=".xlsx,.xls,.csv,.txt" hidden></label>
   <button class="b" id="auto">Concilia automàticament</button>`:''}</div>
-  <div class="tw"><table><tr><th>Data</th><th>Concepte</th><th class="n">Import</th><th class="n">Saldo</th><th>Anotació / vinculat a</th><th>Suggeriment</th></tr>
+  <div class="tw" id="bres"></div>`;
+  const draw=()=>{const q=S.q.b||'';
+  const M=S.mov.filter(m=>inAny(m.data)&&(!fe||m.estat===fe)&&(!q||(amtQ(q)?amtHit(amtQ(q),m.import):fold(m.concepte+' '+(m.anotacio||'')).includes(fold(q)))));
+  const show=M;
+  $('#bcnt').textContent=`${M.length} moviments · ${eur(M.reduce((a,m)=>a+Number(m.import),0))}`;
+  $('#bres').innerHTML=`<table><tr><th>Data</th><th>Concepte</th><th class="n">Import</th><th class="n">Saldo</th><th>Anotació / vinculat a</th><th>Suggeriment</th></tr>
   ${show.map(m=>{const c=concOf(m);const link=c.map(x=>{if(x.subvencio_id){const v=S.sub.find(y=>y.id===x.subvencio_id);return `🏛 ${esc(v?.ens)} ${v?.any_sub||''}`}if(x.factura_id){const f=S.fact.find(y=>y.id===x.factura_id);return `🧾 ${esc(f?.num)} ${esc(f?.client)}`}const d=S.desp.find(y=>y.id===x.despesa_id);return `📄 ${esc(d?.proveidor)} (${fd(d?.data)})`}).join('<br>');
     const best=m.estat==='pendent'?candidates(m).find(x=>x.ok):null;
     return `<tr class="cl" data-m="${m.id}"><td class="nw">${fd(m.data)}</td><td>${esc(m.concepte)}</td><td class="n ${m.import<0?'neg':'pos'}">${eur(m.import)}</td><td class="n mut">${eur(m.saldo)}${J[m.id]!=null?` <span class="pill no" title="El saldo no quadra amb el moviment anterior (diferència ${eur(J[m.id])}). Pot faltar algun moviment.">⚠</span>`:''}</td>
     <td style="font-size:12px">${m.estat==='ignorat'?'<span class="pill">Ignorat</span> ':''}${link}${m.anotacio?`<div class="mut">${esc(m.anotacio)}</div>`:''}${m.clt_codi?`<div class="mut">${esc(m.clt_codi)} · ${esc(catNom(m.categoria_id))}</div>`:''}</td>
-    <td>${best&&pot()?`<div class="sug"><span>${esc(best.label)} · <b>${eur(best.imp)}</b> ${cents(Math.abs(best.imp))===cents(Math.abs(m.import))?'<span class="pos" title="Import idèntic">✓</span>':''}</span><button class="b sm p" data-ok="${m.id}">✓</button></div>`:''}</td></tr>`}).join('')}</table></div>`;
-  $('#qb').oninput=e=>{S.q.b=e.target.value;const p=e.target.selectionStart;vBanc();$('#qb').focus();$('#qb').setSelectionRange(p,p)};
+    <td>${best&&pot()?`<div class="sug"><span>${esc(best.label)} · <b>${eur(best.imp)}</b> ${cents(Math.abs(best.imp))===cents(Math.abs(m.import))?'<span class="pos" title="Import idèntic">✓</span>':''}</span><button class="b sm p" data-ok="${m.id}">✓</button></div>`:''}</td></tr>`}).join('')}</table>`;
+  document.querySelectorAll('[data-ok]').forEach(b=>b.onclick=async e=>{e.stopPropagation();const m=S.mov.find(x=>x.id===b.dataset.ok);const c=candidates(m).find(x=>x.ok);
+    if(confirm(`Vincular el moviment de ${eur(m.import)} (${fd(m.data)}) amb:\n${c.label}?`)){await conciliar(m,c);await loadAll();render();toast('Conciliat');}});
+  document.querySelectorAll('tr[data-m]').forEach(t=>t.onclick=()=>movDlg(S.mov.find(x=>x.id===t.dataset.m)));};
+  bindSearch($('#qb'),'b',draw);
   $('#be').onchange=e=>{S.q.be=e.target.value;vBanc()};
   if($('#ext'))$('#ext').onchange=e=>importExtracte(e.target.files[0]);
   if($('#auto'))$('#auto').onclick=autoConc;
-  document.querySelectorAll('[data-ok]').forEach(b=>b.onclick=async e=>{e.stopPropagation();const m=S.mov.find(x=>x.id===b.dataset.ok);const c=candidates(m).find(x=>x.ok);
-    if(confirm(`Vincular el moviment de ${eur(m.import)} (${fd(m.data)}) amb:\n${c.label}?`)){await conciliar(m,c);await loadAll();render();toast('Conciliat');}});
-  document.querySelectorAll('tr[data-m]').forEach(t=>t.onclick=()=>movDlg(S.mov.find(x=>x.id===t.dataset.m)));
+  draw();
 }
 async function conciliar(m,c){
   const ins={moviment_id:m.id,import:m.import,creat_per:S.user.email};ins[c.tipus+'_id']=c.id;
