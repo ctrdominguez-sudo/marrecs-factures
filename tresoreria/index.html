@@ -206,6 +206,7 @@ const perLabel=()=>S.per.k==='any'?String(perYear()):S.per.k==='anyant'?String(p
 /* ---------- GENERIC EDIT DIALOG (edit → confirm) ---------- */
 function openDlg(title,body,foot){$('#dt').textContent=title;$('#dbody').innerHTML=body;$('#dfoot').innerHTML='';foot.forEach(b=>{const e=document.createElement('button');e.className='b'+(b.p?' p':'');e.textContent=b.t;e.onclick=b.f;$('#dfoot').appendChild(e)});if(!dlg.open)dlg.showModal();}
 function fieldHtml(f,v){
+  if(f.t==='info')return `<div style="grid-column:1/-1">${f.html}</div>`;
   const id='f_'+f.k;let inp;
   if(f.t==='sel')inp=`<select id="${id}">${f.o().map(([val,l])=>`<option value="${esc(val)}" ${String(v??'')===String(val)?'selected':''}>${esc(l)}</option>`).join('')}</select>`;
   else if(f.t==='bool')inp=`<select id="${id}"><option value="true" ${v?'selected':''}>Sí</option><option value="false" ${!v?'selected':''}>No</option></select>`;
@@ -223,7 +224,7 @@ function editRecord({title,fields,rec,table,extra='',after,onSaved}){
     ...(!isNew&&S.membre.rol==='admin'?[{t:'Esborra',f:()=>del()}]:[]),{t:'Cancel·la',f:()=>dlg.close()},{t:'Revisa canvis →',p:1,f:review}]);
   let changes={};
   function review(){
-    changes={};fields.forEach(f=>{const nv=readField(f);const ov=isNew?null:(rec[f.k]??null);if(String(nv??'')!==String(ov??''))changes[f.k]=nv;}); // en un registre nou es desen també els valors proposats (número, data, estat…)
+    changes={};fields.filter(f=>f.t!=='info').forEach(f=>{const nv=readField(f);const ov=isNew?null:(rec[f.k]??null);if(String(nv??'')!==String(ov??''))changes[f.k]=nv;}); // en un registre nou es desen també els valors proposats (número, data, estat…)
     if(!Object.keys(changes).length){toast('No hi ha canvis');return;}
     const rows=Object.keys(changes).map(k=>{const f=fields.find(x=>x.k===k);return `<tr><td>${esc(f.l)}</td><td class="old">${isNew?'':esc(showVal(f,rec[k]))}</td><td class="new">${esc(showVal(f,changes[k]))}</td></tr>`}).join('');
     openDlg('Confirma els canvis',`<table class="diff"><tr><th>Camp</th><th>Abans</th><th>Després</th></tr>${rows}</table>`,[{t:'← Torna',f:()=>{Object.assign(rec,{...rec});formKeep()}},{t:'Desa',p:1,f:save}]);
@@ -282,7 +283,10 @@ function factTable(F){
 }
 const FFIELDS=[{k:'num',l:'Número'},{k:'data',l:'Data',t:'date'},{k:'client',l:'Client (nom fiscal, surt al PDF)',list:()=>clientsCon().map(c=>c.client)},{k:'nif_client',l:'NIF client'},
   {k:'adreca_client',l:'Adreça del client (per al PDF; una línia per carrer i una per CP i població)',t:'area',w:1},
-  {k:'concepte',l:'Concepte (curt, per a la llista)',w:1},{k:'text_factura',l:'Text del concepte al PDF (si el deixes buit, s\'hi posa el concepte curt)',t:'area',w:1},{k:'import',l:'Import (€)',t:'num'},
+  {k:'concepte',l:'Concepte (curt, per a la llista)',w:1},{k:'text_factura',l:'Text del concepte al PDF (si el deixes buit, s\'hi posa el concepte curt)',t:'area',w:1},
+  {k:'_ivainfo',t:'info',html:`<div class="msg" style="margin:0"><b>Quan cal posar IVA?</b> Les <b>actuacions castelleres, tallers i altres serveis culturals</b> estan <b>exempts</b> (art. 20.1.14 Llei 37/1992): tria «Exempta». El <b>patrocini i la publicitat</b> a empreses (logo a la camisa o als cartells, pancartes, anuncis…) porten <b>21 % d\'IVA</b>. Si dubtes, consulta el gestor. Al PDF, la frase d\'exempció només surt quan l\'IVA és 0 %.</div>`},
+  {k:'base',l:'Base imposable (€)',t:'num'},{k:'iva_pct',l:'IVA',t:'sel',int:1,o:()=>[[0,'Exempta (0 %): actuacions, tallers…'],[21,'21 %: patrocini, publicitat…'],[10,'10 %']]},
+  {k:'import',l:'Total factura (€) (es calcula sol)',t:'num'},
   {k:'estat',l:'Estat',t:'sel',o:()=>FEST.map(e=>[e,e])},{k:'canal',l:'Canal d\'enviament',t:'sel',o:()=>[['',''],['e.FACT','e.FACT'],['FACe','FACe'],['Correu','Correu'],['Altres','Altres']]},
   {k:'data_enviament',l:'Data enviament',t:'date'},{k:'data_cobrament',l:'Data cobrament',t:'date'},
   {k:'clt_codi',l:'Partida d\'ingrés',t:'sel',o:()=>[['',''],...S.clt.filter(c=>c.tipus==='ingres').map(c=>[c.codi,c.codi+' '+c.nom])]},{k:'observacions',l:'Observacions',t:'area',w:1}];
@@ -340,15 +344,16 @@ async function facturaPdf(f){
   T('Concepte',65,406.9,{c:GR});T('Import',532.5,406.9,{c:GR,r:1});
   doc.setFont('DejaVu','normal');doc.setFontSize(FS);
   const txt=String(f.text_factura||f.concepte||'').split(/\r?\n/).flatMap(l=>doc.splitTextToSize(l,335));
-  txt.slice(0,8).forEach((l,i)=>T(l,65,449.4+i*LH));T(eur(f.import),532.5,449.4,{r:1});
+  const pc=Number(f.iva_pct||0),tot=Number(f.import),base=f.base!=null&&f.base!==''?Number(f.base):Math.round(tot/(1+pc/100)*100)/100,iva=Math.round((tot-base)*100)/100;
+  txt.slice(0,8).forEach((l,i)=>T(l,65,449.4+i*LH));T(eur(base),532.5,449.4,{r:1});
   // Pagament i totals
   T('Forma de pagament:',65,580.4,{c:GR});T('Transferència bancària',170,580.4);
   T('Compte:',65,594.4,{c:GR});T(COLLA.iban,170,594.4);
   T('Titular:',65,608.4,{c:GR});T(COLLA.nom,170,608.4);
-  T('Base imposable:',433,580.4,{r:1});T(eur(f.import),532.5,580.4,{r:1});
-  T('IVA:',433,594.4,{r:1});T(eur(0),532.5,594.4,{r:1});
-  T('Total factura:',433,609.4,{r:1});T(eur(f.import),532.5,609.4,{r:1,b:1});
-  T('Aquesta factura està exempta d\'IVA (llei 37/1992, article 20.1.14)',65,681.4);
+  T('Base imposable:',433,580.4,{r:1});T(eur(base),532.5,580.4,{r:1});
+  T(pc?`IVA (${String(pc).replace('.',',')} %):`:'IVA:',433,594.4,{r:1});T(eur(iva),532.5,594.4,{r:1});
+  T('Total factura:',433,609.4,{r:1});T(eur(tot),532.5,609.4,{r:1,b:1});
+  if(!pc)T('Aquesta factura està exempta d\'IVA (llei 37/1992, article 20.1.14)',65,681.4);
   // Peu centrat
   const parts=[[COLLA.nom,1],[` | ${COLLA.adreca} | ${COLLA.cp} | `,0],[COLLA.nif,1]];
   const wd=([t,b])=>{doc.setFont('DejaVu',b?'bold':'normal');doc.setFontSize(FS);return doc.getTextWidth(t);};
@@ -373,6 +378,9 @@ document.addEventListener('click',async e=>{
       if(falta.length)return alert('Falta: '+falta.join(', ')+'. Omple-ho i desa abans de generar el PDF.');
       const avis=[!f.nif_client&&'NIF del client',!f.adreca_client&&'adreça del client'].filter(Boolean);
       if(avis.length&&!confirm(`La factura no té ${avis.join(' ni ')}. Vols generar el PDF igualment?`))return;
+      {const pc=Number(f.iva_pct||0),t=(f.concepte||'')+' '+(f.text_factura||'');
+       if(!pc&&/patrocin|publicitat|anunci|cartell|pancarta|logo/i.test(t)&&!confirm('Recordatori IVA: aquesta factura sembla de patrocini o publicitat, que normalment porta 21 % d\'IVA, però està marcada com a exempta.\n\nVols generar-la igualment sense IVA? (Cancel·la per corregir-ho abans.)'))return;
+       if(pc&&/actuaci|taller|diada|exhibici/i.test(t)&&!/patrocin|publicitat/i.test(t)&&!confirm(`Recordatori IVA: les actuacions i tallers castellers normalment estan exempts (art. 20.1.14), però aquesta factura porta un ${pc} % d'IVA.\n\nVols generar-la igualment amb IVA?`))return;}
       if(f.fitxer_path&&!confirm(`La factura ${f.num} ja té un PDF. El vols substituir pel que es generarà ara?`))return;
       const w=window.open('','_blank');
       b.disabled=true;b.textContent='Generant…';
@@ -402,6 +410,13 @@ document.addEventListener('change',e=>{
   const v=e.target.value,today=iso(new Date());
   if(v!=='Cobrada')cob.value='';else if(!cob.value)cob.value=today;
   if(v==='Emesa')env.value='';else if(v!=='Anul·lada'&&!env.value)env.value=today;
+});
+// Base, % IVA i total sempre quadren: total = base + IVA
+document.addEventListener('change',e=>{
+  const id=e.target.id;if(!['f_base','f_iva_pct','f_import'].includes(id))return;
+  const b=$('#f_base'),p=$('#f_iva_pct'),t=$('#f_import');if(!b||!p||!t)return;const pc=Number(p.value||0);
+  if(id==='f_import'){if(t.value!=='')b.value=(Math.round(Number(t.value)/(1+pc/100)*100)/100).toFixed(2);}
+  else{if(b.value===''&&t.value!=='')b.value=(Math.round(Number(t.value)/(1+(id==='f_iva_pct'?0:pc)/100)*100)/100).toFixed(2);if(b.value!=='')t.value=(Math.round(Number(b.value)*(1+pc/100)*100)/100).toFixed(2);}
 });
 function vFact(){
   $('#m').innerHTML=`<div class="bar"><input id="qf" placeholder="Cerca client, concepte, número o import…" value="${esc(S.q.f||'')}" style="min-width:260px"><select id="fe"><option value="">Tots els estats</option>${FEST.map(e=>`<option ${S.q.fe===e?'selected':''}>${e}</option>`).join('')}</select>
