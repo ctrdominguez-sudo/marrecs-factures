@@ -223,9 +223,9 @@ function editRecord({title,fields,rec,table,extra='',after,onSaved}){
     ...(!isNew&&S.membre.rol==='admin'?[{t:'Esborra',f:()=>del()}]:[]),{t:'Cancel·la',f:()=>dlg.close()},{t:'Revisa canvis →',p:1,f:review}]);
   let changes={};
   function review(){
-    changes={};fields.forEach(f=>{const nv=readField(f);const ov=rec[f.k]??null;if(String(nv??'')!==String(ov??''))changes[f.k]=nv;});
+    changes={};fields.forEach(f=>{const nv=readField(f);const ov=isNew?null:(rec[f.k]??null);if(String(nv??'')!==String(ov??''))changes[f.k]=nv;}); // en un registre nou es desen també els valors proposats (número, data, estat…)
     if(!Object.keys(changes).length){toast('No hi ha canvis');return;}
-    const rows=Object.keys(changes).map(k=>{const f=fields.find(x=>x.k===k);return `<tr><td>${esc(f.l)}</td><td class="old">${esc(showVal(f,rec[k]))}</td><td class="new">${esc(showVal(f,changes[k]))}</td></tr>`}).join('');
+    const rows=Object.keys(changes).map(k=>{const f=fields.find(x=>x.k===k);return `<tr><td>${esc(f.l)}</td><td class="old">${isNew?'':esc(showVal(f,rec[k]))}</td><td class="new">${esc(showVal(f,changes[k]))}</td></tr>`}).join('');
     openDlg('Confirma els canvis',`<table class="diff"><tr><th>Camp</th><th>Abans</th><th>Després</th></tr>${rows}</table>`,[{t:'← Torna',f:()=>{Object.assign(rec,{...rec});formKeep()}},{t:'Desa',p:1,f:save}]);
   }
   let snapshot=null;function formKeep(){form();Object.entries(changes).forEach(([k,v])=>{const e=$('#f_'+k);if(e)e.value=v==null?'':v;});}
